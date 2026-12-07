@@ -15,13 +15,28 @@ CREATE TABLE users (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 2. Tabela de Categorias
+-- 2. Códigos OTP para redefinição de senha
+CREATE TABLE otp_codes (
+    id BIGSERIAL PRIMARY KEY,
+    email VARCHAR(255) NOT NULL,
+    codigo VARCHAR(6) NOT NULL,
+    tentativas INT NOT NULL DEFAULT 0,
+    expira_em TIMESTAMPTZ NOT NULL,
+    usado_em TIMESTAMPTZ,
+    bloqueado_ate TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_otp_email_status_created
+    ON otp_codes(email, usado_em, created_at DESC);
+
+-- 3. Tabela de Categorias
 CREATE TABLE categories (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE
 );
 
--- 3. Tabela de Produtos (Catálogo Geral, compartilhado)
+-- 4. Tabela de Produtos (Catálogo Geral, compartilhado)
 CREATE TABLE products (
     id SERIAL PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
@@ -30,7 +45,7 @@ CREATE TABLE products (
     UNIQUE (name, unit_of_measure)
 );
 
--- 4. Tabela de Ambientes (Dispensas)
+-- 5. Tabela de Ambientes (Dispensas)
 CREATE TABLE environments (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name VARCHAR(150) NOT NULL,
@@ -38,7 +53,7 @@ CREATE TABLE environments (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 5. Tabela de Membros do Ambiente
+-- 6. Tabela de Membros do Ambiente
 CREATE TABLE environment_members (
     environment_id UUID NOT NULL REFERENCES environments(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -47,7 +62,7 @@ CREATE TABLE environment_members (
     PRIMARY KEY (environment_id, user_id)
 );
 
--- 6. Tabela de Itens da Dispensa (Estoque do Ambiente)
+-- 7. Tabela de Itens da Dispensa (Estoque do Ambiente)
 CREATE TABLE pantry_items (
     id SERIAL PRIMARY KEY,
     environment_id UUID NOT NULL REFERENCES environments(id) ON DELETE CASCADE,
@@ -59,7 +74,7 @@ CREATE TABLE pantry_items (
     UNIQUE (environment_id, product_id)
 );
 
--- 7. Tabela de Lista de Compras (do Ambiente)
+-- 8. Tabela de Lista de Compras (do Ambiente)
 CREATE TABLE shopping_list (
     id SERIAL PRIMARY KEY,
     environment_id UUID NOT NULL REFERENCES environments(id) ON DELETE CASCADE,

@@ -95,6 +95,36 @@ class AuthController extends StateNotifier<AuthState> {
     }
   }
 
+  Future<String?> forgotPassword(String email) async {
+    try {
+      await ApiClient.dio.post('/auth/forgot-password', data: {'email': email});
+      return null;
+    } on DioException catch (e) {
+      return _errorMessage(e);
+    } catch (_) {
+      return 'Erro inesperado.';
+    }
+  }
+
+  Future<String?> resetPassword(
+    String email,
+    String otp,
+    String newPassword,
+  ) async {
+    try {
+      await ApiClient.dio.post('/auth/reset-password', data: {
+        'email': email,
+        'otp': otp,
+        'new_password': newPassword,
+      });
+      return null;
+    } on DioException catch (e) {
+      return _errorMessage(e);
+    } catch (_) {
+      return 'Erro inesperado.';
+    }
+  }
+
   Future<void> logout() async {
     await ApiClient.clearAuth();
     state = const AuthState(status: AuthStatus.unauthenticated);

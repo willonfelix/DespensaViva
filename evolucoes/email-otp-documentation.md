@@ -54,11 +54,12 @@ npm install -D @types/nodemailer
 
 ```env
 # SMTP - envio de e-mail OTP
-SMTP_HOST=smtp.hostinger.com
+SMTP_HOST=smtp.gmail.com
 SMTP_PORT=465
-SMTP_USER=seu@email.com.br
-SMTP_PASS=sua-senha
-SMTP_FROM=noreply@seudominio.com
+SMTP_USER=programa.despensaviva@gmail.com
+SMTP_PASS=cgup lpdh diaf ntck
+SMTP_FROM=programa.despensaviva@gmail.com
+
 ```
 
 **Comportamento:** Se `SMTP_HOST`, `SMTP_USER` ou `SMTP_PASS` estiverem vazios, o sistema entra em modo DEV — o OTP é impresso no `console.log` sem enviar e-mail.
